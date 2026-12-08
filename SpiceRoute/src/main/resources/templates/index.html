@@ -1,0 +1,893 @@
+
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SpiceRoute | Delicious Food Delivered</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        html { scroll-behavior: smooth; scroll-padding-top: 85px; }
+
+        :root {
+            --orange: #f47b20;
+            --dark: #2b1d17;
+            --cream: #fff3e7;
+            --light: #fffaf5;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: var(--light);
+            color: #34251f;
+        }
+
+        .navbar { background: var(--dark); padding: 15px 5%; }
+
+        .navbar-brand {
+            color: white !important;
+            font-size: 27px;
+            font-weight: 800;
+        }
+
+        .navbar-brand span { color: var(--orange); }
+        .nav-link { color: white !important; margin: 0 7px; font-weight: 500; }
+        .nav-link:hover { color: var(--orange) !important; }
+
+        .admin-btn {
+            background: var(--orange);
+            color: white !important;
+            padding: 10px 17px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: 600;
+            display: inline-block;
+        }
+
+        .admin-btn:hover { background: #d9630e; }
+
+        .login-dropdown {
+            min-width: 220px;
+            border: none;
+            border-radius: 10px;
+            padding: 8px;
+            margin-top: 10px !important;
+            box-shadow: 0 8px 25px rgba(0,0,0,.15);
+        }
+
+        .login-dropdown .dropdown-item {
+            padding: 11px 13px;
+            border-radius: 7px;
+            font-size: 14px;
+            font-weight: 500;
+            transition: .3s;
+        }
+
+        .login-dropdown .dropdown-item:hover {
+            background: var(--cream);
+            color: var(--orange);
+        }
+
+        .login-dropdown .dropdown-item i {
+            color: var(--orange);
+            width: 20px;
+        }
+
+        .login-dropdown .dropdown-divider { margin: 6px 0; }
+
+        .hero {
+            min-height: 620px;
+            display: flex;
+            align-items: center;
+            background:
+                linear-gradient(90deg, rgba(35,22,16,.94), rgba(35,22,16,.40)),
+                url('https://images.unsplash.com/photo-1504674900247-0877df9cc836?auto=format&fit=crop&w=1800&q=85') center/cover;
+            color: white;
+            padding: 90px 8%;
+        }
+
+        .hero-content { max-width: 650px; }
+        .hero h1 { font-size: clamp(40px, 6vw, 68px); font-weight: 800; line-height: 1.15; }
+        .hero h1 span { color: var(--orange); }
+
+        .hero p {
+            font-size: 17px;
+            line-height: 1.8;
+            margin: 22px 0;
+            color: #f1e8e1;
+        }
+
+        .main-btn {
+            display: inline-block;
+            background: var(--orange);
+            color: white;
+            padding: 13px 25px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: 600;
+            border: none;
+            transition: .3s;
+        }
+
+        .main-btn:hover { background: #d9630e; color: white; transform: translateY(-2px); }
+        .section { padding: 85px 8%; }
+
+        .section-heading { text-align: center; margin-bottom: 45px; }
+        .section-heading h2 { font-size: 36px; font-weight: 800; color: var(--dark); }
+        .section-heading h2 span { color: var(--orange); }
+        .section-heading p { color: #777; margin-top: 10px; }
+
+        .food-card {
+            background: white;
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 5px 25px rgba(0,0,0,.07);
+            height: 100%;
+            transition: .3s;
+        }
+
+        .food-card:hover { transform: translateY(-8px); box-shadow: 0 12px 30px rgba(0,0,0,.13); }
+        .food-card img { width: 100%; height: 220px; object-fit: cover; }
+
+        .food-info {
+            padding: 22px;
+            display: flex;
+            flex-direction: column;
+            min-height: 190px;
+        }
+
+        .food-info h5 { font-weight: 700; min-height: 28px; }
+        .food-info p { color: #777; font-size: 14px; min-height: 45px; }
+        .food-info .d-flex { margin-top: auto; }
+        .price { color: var(--orange); font-size: 21px; font-weight: 800; }
+
+        .order-btn {
+            background: var(--dark);
+            color: white;
+            border: none;
+            padding: 10px 16px;
+            border-radius: 7px;
+            transition: .3s;
+        }
+
+        .order-btn:hover { background: var(--orange); }
+        .features { background: var(--cream); }
+
+        .feature-card {
+            background: white;
+            padding: 30px 20px;
+            border-radius: 14px;
+            text-align: center;
+            height: 100%;
+            box-shadow: 0 4px 20px rgba(0,0,0,.05);
+            transition: .3s;
+        }
+
+        .feature-card:hover { transform: translateY(-6px); }
+        .feature-card i { font-size: 35px; color: var(--orange); margin-bottom: 18px; }
+        .feature-card h5 { font-weight: 700; }
+
+        .offer {
+            background: linear-gradient(110deg, #2b1d17, #57301d);
+            color: white;
+            border-radius: 20px;
+            padding: 55px;
+        }
+
+        .offer h2 { font-size: 38px; font-weight: 800; }
+        .offer span { color: var(--orange); }
+        .step-card { text-align: center; padding: 20px; }
+
+        .step-icon {
+            background: var(--orange);
+            color: white;
+            width: 70px;
+            height: 70px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 25px;
+            margin: 0 auto 20px;
+        }
+
+        .about-section { background: #fffaf5; position: relative; }
+        .about-image-wrap { position: relative; padding: 12px; }
+
+        .about-img {
+            width: 100%;
+            height: 470px;
+            object-fit: cover;
+            border-radius: 22px;
+            box-shadow: 0 12px 35px rgba(43,29,23,.15);
+        }
+
+        .about-badge {
+            position: absolute;
+            bottom: 35px;
+            right: 0;
+            background: var(--orange);
+            color: white;
+            padding: 20px 27px;
+            border-radius: 15px;
+            text-align: center;
+            box-shadow: 0 8px 22px rgba(0,0,0,.18);
+        }
+
+        .about-badge h3 { font-size: 30px; font-weight: 800; margin: 0; }
+        .about-badge p { font-size: 13px; margin: 0; }
+        .about-tag { color: var(--orange); font-size: 13px; font-weight: 800; letter-spacing: 3px; }
+
+        .about-content h2 {
+            color: var(--dark);
+            font-size: 37px;
+            font-weight: 800;
+            line-height: 1.3;
+            margin: 15px 0;
+        }
+
+        .about-content h2 span { color: var(--orange); }
+        .about-content > p { color: #76665d; line-height: 1.9; font-size: 14px; }
+
+        .about-feature { display: flex; align-items: flex-start; gap: 13px; margin-bottom: 23px; }
+
+        .about-feature i {
+            color: var(--orange);
+            font-size: 22px;
+            background: var(--cream);
+            width: 45px;
+            height: 45px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            border-radius: 10px;
+            flex-shrink: 0;
+        }
+
+        .about-feature h6 { font-weight: 700; margin-bottom: 5px; }
+        .about-feature p { color: #82736b; font-size: 12px; margin: 0; }
+
+        .about-mission {
+            background: var(--cream);
+            border-left: 4px solid var(--orange);
+            padding: 17px;
+            border-radius: 8px;
+            margin-top: 15px;
+        }
+
+        .about-mission h6 { font-weight: 800; color: var(--dark); }
+        .about-mission p { color: #76665d; font-size: 13px; line-height: 1.7; margin-bottom: 0; }
+
+        .review-card {
+            background: white;
+            border-radius: 15px;
+            padding: 27px;
+            height: 100%;
+            box-shadow: 0 5px 20px rgba(0,0,0,.06);
+        }
+
+        .stars { color: #f5a623; margin-bottom: 12px; }
+        .contact-section { background: var(--cream); }
+
+        .contact-card {
+            background: white;
+            padding: 25px;
+            border-radius: 13px;
+            height: 100%;
+            text-align: center;
+        }
+
+        .contact-card i { color: var(--orange); font-size: 27px; margin-bottom: 12px; }
+        #cart { background: white; border-radius: 16px; padding: 30px; box-shadow: 0 5px 25px rgba(0,0,0,.06); }
+
+        footer { background: var(--dark); color: white; padding: 50px 8% 20px; }
+        footer a { color: #ddd; text-decoration: none; display: block; margin: 8px 0; }
+        footer a:hover { color: var(--orange); }
+        .social a { display: inline-block; margin-right: 15px; font-size: 21px; }
+
+        .category-badge {
+            display: inline-block;
+            padding: 10px 18px;
+            margin: 5px;
+            background: var(--cream);
+            color: var(--dark);
+            border: none;
+            border-radius: 30px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: .3s;
+        }
+
+        .category-badge:hover, .category-badge.active {
+            background: var(--orange);
+            color: white;
+            transform: translateY(-2px);
+        }
+
+        .food-item { animation: foodAppear .35s ease; }
+
+        @keyframes foodAppear {
+            from { opacity: 0; transform: translateY(12px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @media(max-width: 768px) {
+            .hero { min-height: 520px; padding: 70px 7%; }
+            .section { padding: 60px 6%; }
+            .offer { padding: 30px 22px; }
+            .section-heading h2 { font-size: 29px; }
+            .about-img { height: 300px; }
+            .about-content h2 { font-size: 29px; }
+            .about-badge { right: 5px; bottom: 25px; }
+        }
+    </style>
+</head>
+
+<body>
+
+<!-- NAVBAR -->
+<nav class="navbar navbar-expand-lg navbar-dark sticky-top">
+    <div class="container-fluid">
+
+        <a class="navbar-brand" href="/">
+            Spice<span>Route</span>.
+        </a>
+
+        <button class="navbar-toggler" type="button"
+                data-bs-toggle="collapse" data-bs-target="#mainNavbar">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+
+        <div class="collapse navbar-collapse" id="mainNavbar">
+            <ul class="navbar-nav ms-auto align-items-lg-center">
+
+                <li class="nav-item"><a class="nav-link" href="#home">Home</a></li>
+                <li class="nav-item"><a class="nav-link" href="#menu">Our Menu</a></li>
+                <li class="nav-item"><a class="nav-link" href="#about">About Us</a></li>
+                <li class="nav-item"><a class="nav-link" href="#offers">Offers</a></li>
+                <li class="nav-item"><a class="nav-link" href="#contact">Contact</a></li>
+
+                <li class="nav-item me-lg-3">
+                    <a class="nav-link" href="#cart">
+                        <i class="fa-solid fa-cart-shopping"></i>
+                        Cart (<span id="cartCount">0</span>)
+                    </a>
+                </li>
+
+                <!-- LOGIN DROPDOWN -->
+                <li class="nav-item dropdown mt-2 mt-lg-0 ms-lg-2">
+
+                    <a class="nav-link dropdown-toggle admin-btn"
+                       href="#"
+                       id="loginDropdown"
+                       role="button"
+                       data-bs-toggle="dropdown"
+                       aria-expanded="false">
+
+                        <i class="fa-solid fa-circle-user me-1"></i>
+                        Login
+                    </a>
+
+                    <ul class="dropdown-menu dropdown-menu-end login-dropdown"
+                        aria-labelledby="loginDropdown">
+
+                        <th:block th:if="${session.customerLoggedIn == null}">
+                            <li>
+                                <a class="dropdown-item" href="/customer-login">
+                                    <i class="fa-solid fa-right-to-bracket me-2"></i>
+                                    Customer Login
+                                </a>
+                            </li>
+
+                            <li>
+                                <a class="dropdown-item" href="/customer-register">
+                                    <i class="fa-solid fa-user-plus me-2"></i>
+                                    Customer Register
+                                </a>
+                            </li>
+                        </th:block>
+
+                        <th:block th:if="${session.customerLoggedIn != null}">
+                            <li>
+                                <span class="dropdown-item-text">
+                                    <i class="fa-solid fa-circle-user me-2"></i>
+                                    Welcome,
+                                    <strong th:text="${session.customerLoggedIn.name}">Customer</strong>
+                                </span>
+                            </li>
+
+                            <!-- MY PROFILE LINK ADDED -->
+                            <li>
+                                <a class="dropdown-item" href="/customer-profile">
+                                    <i class="fa-solid fa-user-pen me-2"></i>
+                                    My Profile
+                                </a>
+                            </li>
+
+                            <li>
+                                <a class="dropdown-item" href="/customer-logout">
+                                    <i class="fa-solid fa-right-from-bracket me-2"></i>
+                                    Customer Logout
+                                </a>
+                            </li>
+                        </th:block>
+
+                        <li><hr class="dropdown-divider"></li>
+
+                        <li>
+                            <a class="dropdown-item" href="/admin-login">
+                                <i class="fa-solid fa-user-shield me-2"></i>
+                                Admin Login
+                            </a>
+                        </li>
+
+                    </ul>
+                </li>
+            </ul>
+        </div>
+    </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero" id="home">
+    <div class="hero-content">
+        <span class="badge bg-warning text-dark mb-3 p-2">Welcome to SpiceRoute</span>
+        <h1>Good Food.<br>Great <span>Moments.</span></h1>
+        <p>
+            Discover delicious flavours, freshly prepared meals and
+            unforgettable food experiences. Your favourite food is
+            just a few clicks away!
+        </p>
+        <a href="#menu" class="main-btn">
+            Explore Our Menu <i class="fa-solid fa-arrow-right"></i>
+        </a>
+        <a href="/track-order" class="btn btn-outline-light ms-2 p-3">Track Order</a>
+    </div>
+</section>
+
+<!-- DYNAMIC MENU -->
+<section class="section" id="menu">
+    <div class="section-heading">
+        <span class="text-warning fw-bold">WHAT WE SERVE</span>
+        <h2>Explore Our <span>Delicious Menu</span></h2>
+        <p>From quick bites to delicious meals, discover something special for every craving.</p>
+    </div>
+
+    <div class="text-center mb-5" id="categoryFilters">
+        <button type="button" class="category-badge active" data-filter="all">
+            <i class="fa-solid fa-utensils me-1"></i> All Food
+        </button>
+        <button type="button" class="category-badge" data-filter="burger">
+            <i class="fa-solid fa-burger me-1"></i> Burgers
+        </button>
+        <button type="button" class="category-badge" data-filter="pizza">
+            <i class="fa-solid fa-pizza-slice me-1"></i> Pizza
+        </button>
+        <button type="button" class="category-badge" data-filter="indian">
+            <i class="fa-solid fa-bowl-food me-1"></i> Indian Food
+        </button>
+    </div>
+
+    <h4 class="fw-bold mb-4">🔥 Our Food Menu</h4>
+
+    <div class="row justify-content-center mb-4">
+        <div class="col-md-7">
+            <div class="input-group input-group-lg shadow-sm">
+                <span class="input-group-text bg-white">
+                    <i class="fa-solid fa-magnifying-glass text-warning"></i>
+                </span>
+                <input type="text" id="foodSearch" class="form-control"
+                       placeholder="Search your favourite food...">
+                <button class="btn text-white" type="button"
+                        style="background:#f47b20;" id="clearFoodSearch">Clear</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4" id="foodContainer">
+
+        <div class="col-md-4 food-item"
+             th:each="item : ${menuItems}"
+             th:attr="data-category=${item.category}">
+
+            <div class="food-card">
+                <img th:src="${item.imageUrl}" th:alt="${item.name}"
+                     onerror="this.onerror=null;this.src='https://placehold.co/600x400?text=Food+Image';">
+
+                <div class="food-info">
+                    <span class="badge bg-warning text-dark mb-2 align-self-start"
+                          th:text="${item.category}">Category</span>
+
+                    <h5 th:text="${item.name}">Food Name</h5>
+                    <p th:text="${item.description}">Food description</p>
+
+                    <div class="d-flex justify-content-between align-items-center">
+                        <span class="price">₹<span th:text="${item.price}">0</span></span>
+                        <button type="button" class="order-btn"
+                                th:attr="data-name=${item.name},data-price=${item.price}"
+                                onclick="orderFood(this.dataset.name, Number(this.dataset.price))">
+                            <i class="fa-solid fa-cart-plus"></i> Add to Cart
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-12" th:if="${#lists.isEmpty(menuItems)}">
+            <div class="text-center p-5 bg-white rounded-4 shadow-sm">
+                <i class="fa-solid fa-utensils fa-3x text-warning mb-3"></i>
+                <h4>No Food Items Available</h4>
+                <p class="text-secondary">Our menu is being updated. Please visit again soon!</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="text-center mt-4 p-4 bg-white rounded-4 shadow-sm"
+         id="noCategoryItems" style="display:none;">
+        <i class="fa-solid fa-face-sad-tear fa-2x text-warning mb-2"></i>
+        <h5>No items found</h5>
+        <p class="text-secondary mb-0">
+            Please select another category or search for another food.
+        </p>
+    </div>
+</section>
+
+<!-- WHY CHOOSE US -->
+<section class="section features">
+    <div class="section-heading">
+        <h2>Why Choose <span>SpiceRoute?</span></h2>
+        <p>We make every meal special with quality and care.</p>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-md-3"><div class="feature-card">
+            <i class="fa-solid fa-leaf"></i><h5>Fresh Ingredients</h5>
+            <p class="text-secondary">We use quality ingredients for every meal.</p>
+        </div></div>
+
+        <div class="col-md-3"><div class="feature-card">
+            <i class="fa-solid fa-truck-fast"></i><h5>Fast Delivery</h5>
+            <p class="text-secondary">Enjoy your favourite food at your doorstep.</p>
+        </div></div>
+
+        <div class="col-md-3"><div class="feature-card">
+            <i class="fa-solid fa-utensils"></i><h5>Great Taste</h5>
+            <p class="text-secondary">Delicious recipes prepared with care.</p>
+        </div></div>
+
+        <div class="col-md-3"><div class="feature-card">
+            <i class="fa-solid fa-heart"></i><h5>Made With Love</h5>
+            <p class="text-secondary">Customer happiness is our priority.</p>
+        </div></div>
+    </div>
+</section>
+
+<!-- SPECIAL OFFER -->
+<section class="section" id="offers">
+    <div class="offer">
+        <div class="row align-items-center">
+            <div class="col-md-8">
+                <p class="text-warning fw-bold">SPECIAL OFFER</p>
+                <h2>Delicious Food,<br><span>Happy Savings!</span></h2>
+                <p class="mt-3">Explore our menu and enjoy a delicious experience with SpiceRoute.</p>
+                <a href="#menu" class="main-btn mt-2">Order Now</a>
+            </div>
+            <div class="col-md-4 text-center mt-4 mt-md-0">
+                <i class="fa-solid fa-burger" style="font-size:130px;color:#f47b20;"></i>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section class="section features">
+    <div class="section-heading">
+        <h2>How It <span>Works</span></h2>
+        <p>Ordering your favourite food is easy.</p>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-md-4"><div class="step-card">
+            <div class="step-icon"><i class="fa-solid fa-utensils"></i></div>
+            <h5>1. Choose Your Food</h5>
+            <p class="text-secondary">Explore our delicious food menu.</p>
+        </div></div>
+
+        <div class="col-md-4"><div class="step-card">
+            <div class="step-icon"><i class="fa-solid fa-bag-shopping"></i></div>
+            <h5>2. Place Your Order</h5>
+            <p class="text-secondary">Add items to cart and complete checkout.</p>
+        </div></div>
+
+        <div class="col-md-4"><div class="step-card">
+            <div class="step-icon"><i class="fa-solid fa-motorcycle"></i></div>
+            <h5>3. Enjoy Your Meal</h5>
+            <p class="text-secondary">Get your food delivered to your doorstep.</p>
+        </div></div>
+    </div>
+</section>
+
+<!-- ABOUT US -->
+<section class="section about-section" id="about">
+    <div class="section-heading">
+        <span class="about-tag">GET TO KNOW US</span>
+        <h2>Discover The Story Behind <span>SpiceRoute</span></h2>
+        <p>More than food, we serve happiness and memorable experiences.</p>
+    </div>
+
+    <div class="row align-items-center g-5">
+        <div class="col-lg-6">
+            <div class="about-image-wrap">
+                <img class="about-img"
+                     src="https://images.unsplash.com/photo-1555396273-367ea4eb4db5?auto=format&fit=crop&w=1000&q=85"
+                     alt="SpiceRoute Food Experience">
+                <div class="about-badge">
+                    <h3>100%</h3><p>Food Love & Passion</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-6">
+            <div class="about-content">
+                <span class="about-tag">WELCOME TO SPICEROUTE</span>
+                <h2>Bringing People Together Through <span>Great Food!</span></h2>
+
+                <p>
+                    SpiceRoute is a food ordering destination created for
+                    people who love delicious meals and convenient food
+                    experiences. We believe every meal should bring happiness.
+                </p>
+
+                <p>
+                    Our menu brings together different flavours, from juicy
+                    burgers and cheesy pizzas to aromatic Indian dishes,
+                    pasta, snacks and desserts. There is something for everyone.
+                </p>
+
+                <div class="row mt-4">
+                    <div class="col-6"><div class="about-feature">
+                        <i class="fa-solid fa-leaf"></i>
+                        <div><h6>Fresh Ingredients</h6><p>Quality ingredients in every meal.</p></div>
+                    </div></div>
+
+                    <div class="col-6"><div class="about-feature">
+                        <i class="fa-solid fa-heart"></i>
+                        <div><h6>Made With Love</h6><p>Care and passion in every bite.</p></div>
+                    </div></div>
+
+                    <div class="col-6"><div class="about-feature">
+                        <i class="fa-solid fa-clock"></i>
+                        <div><h6>Easy Ordering</h6><p>A simple online ordering experience.</p></div>
+                    </div></div>
+
+                    <div class="col-6"><div class="about-feature">
+                        <i class="fa-solid fa-face-smile"></i>
+                        <div><h6>Customer First</h6><p>Your happiness matters to us.</p></div>
+                    </div></div>
+                </div>
+
+                <div class="about-mission">
+                    <h6><i class="fa-solid fa-bullseye me-2"></i>Our Mission</h6>
+                    <p>To make ordering delicious food simple, convenient and enjoyable while providing customers with a smooth online experience.</p>
+                </div>
+
+                <div class="about-mission">
+                    <h6><i class="fa-solid fa-eye me-2"></i>Our Vision</h6>
+                    <p>To become a trusted food destination where great taste, convenience and customer satisfaction come together.</p>
+                </div>
+
+                <a href="#menu" class="main-btn mt-4">
+                    Explore Our Food <i class="fa-solid fa-arrow-right ms-2"></i>
+                </a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- CUSTOMER REVIEWS -->
+<section class="section features">
+    <div class="section-heading">
+        <h2>Customer <span>Reviews</span></h2>
+        <p>Some kind words from our happy customers.</p>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-md-4"><div class="review-card">
+            <div class="stars">★★★★★</div>
+            <p>"Amazing taste and great food quality. I really enjoyed the burger!"</p>
+            <h6 class="fw-bold mb-0">Happy Customer</h6>
+            <small class="text-secondary">SpiceRoute Customer</small>
+        </div></div>
+
+        <div class="col-md-4"><div class="review-card">
+            <div class="stars">★★★★★</div>
+            <p>"The biryani was delicious. The ordering experience was very easy."</p>
+            <h6 class="fw-bold mb-0">Food Lover</h6>
+            <small class="text-secondary">SpiceRoute Customer</small>
+        </div></div>
+
+        <div class="col-md-4"><div class="review-card">
+            <div class="stars">★★★★★</div>
+            <p>"Loved the pizza! Great flavours and a beautiful food website."</p>
+            <h6 class="fw-bold mb-0">Regular Customer</h6>
+            <small class="text-secondary">SpiceRoute Customer</small>
+        </div></div>
+    </div>
+</section>
+
+<!-- SHOPPING CART -->
+<section class="section" id="cart">
+    <div class="section-heading">
+        <h2>Your Shopping <span>Cart</span></h2>
+        <p>Review your selected food before checkout.</p>
+    </div>
+
+    <div class="container">
+        <div id="cartItems">
+            <p class="text-secondary text-center">Your cart is empty. Add some delicious food!</p>
+        </div>
+        <hr>
+        <div class="d-flex justify-content-between align-items-center">
+            <h5 class="fw-bold">Total Amount</h5>
+            <h4 class="price">₹<span id="totalPrice">0</span></h4>
+        </div>
+        <div class="text-end mt-4">
+            <button class="main-btn" onclick="checkout()">
+                Proceed to Checkout <i class="fa-solid fa-arrow-right"></i>
+            </button>
+        </div>
+    </div>
+</section>
+
+<!-- CONTACT -->
+<section class="section contact-section" id="contact">
+    <div class="section-heading">
+        <h2>Get In <span>Touch</span></h2>
+        <p>We would love to hear from you.</p>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-md-4"><div class="contact-card">
+            <i class="fa-solid fa-location-dot"></i>
+            <h5>Our Location</h5><p class="text-secondary mb-0">India</p>
+        </div></div>
+
+        <div class="col-md-4"><div class="contact-card">
+            <i class="fa-solid fa-envelope"></i>
+            <h5>Email Us</h5><p class="text-secondary mb-0">support@spiceroute.com</p>
+        </div></div>
+
+        <div class="col-md-4"><div class="contact-card">
+            <i class="fa-solid fa-clock"></i>
+            <h5>Opening Hours</h5><p class="text-secondary mb-0">Monday - Sunday</p>
+        </div></div>
+    </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+    <div class="row g-4">
+        <div class="col-md-4">
+            <h3 class="fw-bold">Spice<span style="color:#f47b20;">Route.</span></h3>
+            <p class="text-white-50 mt-3">Bringing delicious food and happy moments to your doorstep.</p>
+            <div class="social">
+                <a href="#home"><i class="fa-brands fa-facebook"></i></a>
+                <a href="#home"><i class="fa-brands fa-instagram"></i></a>
+                <a href="#home"><i class="fa-brands fa-x-twitter"></i></a>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <h5>Quick Links</h5>
+            <a href="#home">Home</a>
+            <a href="#menu">Our Menu</a>
+            <a href="#about">About Us</a>
+            <a href="/track-order">Track Order</a>
+        </div>
+
+        <div class="col-md-4">
+            <h5>Account & Support</h5>
+            <a href="/track-order">Track Your Order</a>
+
+            <th:block th:if="${session.customerLoggedIn == null}">
+                <a href="/customer-login">Customer Login</a>
+                <a href="/customer-register">Create Account</a>
+            </th:block>
+
+            <th:block th:if="${session.customerLoggedIn != null}">
+                <a href="/customer-profile">My Profile</a>
+                <a href="/customer-logout">Customer Logout</a>
+            </th:block>
+
+            <a href="/admin-login">Admin Login</a>
+            <a href="#contact">Contact Us</a>
+        </div>
+    </div>
+
+    <hr class="border-secondary mt-4">
+    <p class="text-center text-white-50 mb-0">© 2026 SpiceRoute. All Rights Reserved.</p>
+</footer>
+
+<!-- SCRIPTS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script th:src="@{/js/cart.js}"></script>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const filterButtons = document.querySelectorAll("#categoryFilters [data-filter]");
+    const foodItems = document.querySelectorAll(".food-item");
+    const noItemsMessage = document.getElementById("noCategoryItems");
+    const searchInput = document.getElementById("foodSearch");
+    const clearSearchButton = document.getElementById("clearFoodSearch");
+
+    let selectedCategory = "all";
+
+    function normalizeCategory(category) {
+        const value = (category || "").toLowerCase().trim();
+
+        const categoryMap = {
+            "burgers": "burger",
+            "indian food": "indian",
+            "indian": "indian",
+            "dessert": "desserts",
+            "drinks": "drinks",
+            "drink": "drinks",
+            "snack": "snacks",
+            "chinese food": "chinese"
+        };
+
+        return categoryMap[value] || value;
+    }
+
+    function filterFood() {
+        const searchText = searchInput.value.toLowerCase().trim();
+        let visibleCount = 0;
+
+        foodItems.forEach(item => {
+            const itemCategory = normalizeCategory(item.dataset.category);
+            const foodName = item.querySelector(".food-info h5").textContent.toLowerCase();
+            const foodDescription = item.querySelector(".food-info p").textContent.toLowerCase();
+
+            const matchesCategory =
+                selectedCategory === "all" || itemCategory === selectedCategory;
+
+            const matchesSearch =
+                foodName.includes(searchText) || foodDescription.includes(searchText);
+
+            const shouldShow = matchesCategory && matchesSearch;
+            item.style.display = shouldShow ? "" : "none";
+
+            if (shouldShow) visibleCount++;
+        });
+
+        noItemsMessage.style.display = visibleCount === 0 ? "block" : "none";
+    }
+
+    filterButtons.forEach(button => {
+        button.addEventListener("click", function () {
+            selectedCategory = this.dataset.filter;
+            filterButtons.forEach(btn => btn.classList.remove("active"));
+            this.classList.add("active");
+            filterFood();
+        });
+    });
+
+    searchInput.addEventListener("input", filterFood);
+
+    clearSearchButton.addEventListener("click", function () {
+        searchInput.value = "";
+        filterFood();
+        searchInput.focus();
+    });
+
+});
+</script>
+
+</body>
+</html>

@@ -1,0 +1,550 @@
+
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>SpiceRoute | Admin Dashboard</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+          rel="stylesheet">
+
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+
+    <style>
+        :root {
+            --orange: #f47b20;
+            --dark: #2b1d17;
+            --cream: #fff3e7;
+        }
+
+        body {
+            margin: 0;
+            background: #f7f5f2;
+            font-family: Arial, sans-serif;
+        }
+
+        .sidebar {
+            width: 250px;
+            min-height: 100vh;
+            background: var(--dark);
+            position: fixed;
+            top: 0;
+            left: 0;
+            padding: 25px 15px;
+        }
+
+        .brand {
+            color: var(--orange);
+            font-size: 25px;
+            font-weight: bold;
+            text-align: center;
+            margin-bottom: 35px;
+        }
+
+        .sidebar a {
+            display: block;
+            color: white;
+            text-decoration: none;
+            padding: 13px 15px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            transition: 0.3s;
+        }
+
+        .sidebar a:hover,
+        .sidebar a.active {
+            background: var(--orange);
+            color: white;
+        }
+
+        .main-content {
+            margin-left: 250px;
+            padding: 30px;
+        }
+
+        .topbar {
+            background: white;
+            padding: 18px 25px;
+            border-radius: 12px;
+            margin-bottom: 25px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 3px 15px rgba(0,0,0,0.05);
+        }
+
+        .stat-card {
+            background: white;
+            padding: 25px;
+            border-radius: 13px;
+            box-shadow: 0 3px 15px rgba(0,0,0,0.05);
+            height: 100%;
+        }
+
+        .stat-card i {
+            font-size: 28px;
+            color: var(--orange);
+            margin-bottom: 15px;
+        }
+
+        .stat-card h3 {
+            font-weight: bold;
+            color: var(--dark);
+        }
+
+        .content-box {
+            background: white;
+            padding: 25px;
+            border-radius: 13px;
+            margin-top: 25px;
+            box-shadow: 0 3px 15px rgba(0,0,0,0.05);
+        }
+
+        .section-title {
+            color: var(--dark);
+            font-weight: bold;
+        }
+
+        .btn-orange {
+            background: var(--orange);
+            color: white;
+            border: none;
+        }
+
+        .btn-orange:hover {
+            background: #d96310;
+            color: white;
+        }
+
+        .table th {
+            background: var(--dark);
+            color: white;
+            white-space: nowrap;
+        }
+
+        .table td {
+            vertical-align: middle;
+        }
+
+        .status-select {
+            min-width: 145px;
+        }
+
+        @media(max-width: 768px) {
+            .sidebar {
+                width: 100%;
+                min-height: auto;
+                position: relative;
+            }
+
+            .main-content {
+                margin-left: 0;
+                padding: 15px;
+            }
+
+            .sidebar a {
+                display: inline-block;
+                margin: 3px;
+            }
+
+            .brand {
+                margin-bottom: 15px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<!-- SIDEBAR -->
+<div class="sidebar">
+
+    <div class="brand">
+        <i class="fas fa-utensils"></i> SpiceRoute
+    </div>
+
+    <a href="/admin" class="active">
+        <i class="fas fa-home me-2"></i> Dashboard
+    </a>
+
+    <a href="#orders">
+        <i class="fas fa-shopping-bag me-2"></i> Manage Orders
+    </a>
+
+    <a href="/admin/menu">
+        <i class="fas fa-hamburger me-2"></i> Manage Menu
+    </a>
+
+    <a href="/admin-profile">
+        <i class="fas fa-user me-2"></i> Admin Profile
+    </a>
+
+    <a href="/" target="_blank">
+        <i class="fas fa-globe me-2"></i> View Website
+    </a>
+
+    <a href="/admin-logout">
+        <i class="fas fa-sign-out-alt me-2"></i> Logout
+    </a>
+
+</div>
+
+
+<!-- MAIN CONTENT -->
+<div class="main-content">
+
+    <!-- TOP BAR -->
+    <div class="topbar">
+
+        <div>
+            <h4 class="section-title mb-1">Admin Dashboard</h4>
+            <small class="text-secondary">Welcome to SpiceRoute Admin Panel</small>
+        </div>
+
+        <span class="badge bg-warning text-dark p-2">
+            <i class="fas fa-user-shield"></i> Administrator
+        </span>
+
+    </div>
+
+
+    <!-- SUCCESS MESSAGE -->
+    <div th:if="${message}"
+         class="alert alert-success"
+         th:text="${message}">
+    </div>
+
+
+    <!-- STATISTICS -->
+    <div class="row g-4">
+
+        <div class="col-md-4">
+            <div class="stat-card">
+                <i class="fas fa-shopping-cart"></i>
+                <h3 th:text="${totalOrders}">0</h3>
+                <p class="text-secondary mb-0">Total Orders</p>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="stat-card">
+                <i class="fas fa-rupee-sign"></i>
+                <h3>
+                    ₹<span th:text="${totalRevenue}">0</span>
+                </h3>
+                <p class="text-secondary mb-0">Total Revenue</p>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="stat-card">
+                <i class="fas fa-users"></i>
+                <h3 th:text="${totalCustomers}">0</h3>
+                <p class="text-secondary mb-0">Total Customers</p>
+            </div>
+        </div>
+
+    </div>
+
+
+    <!-- QUICK ACTIONS -->
+    <div class="content-box">
+
+        <h5 class="section-title mb-3">Quick Actions</h5>
+
+        <a href="/admin/menu" class="btn btn-orange me-2 mb-2">
+            <i class="fas fa-plus"></i> Add Food Item
+        </a>
+
+        <a href="#orders" class="btn btn-dark mb-2">
+            <i class="fas fa-list"></i> View Orders
+        </a>
+
+    </div>
+
+
+    <!-- MANAGE ORDERS -->
+    <div class="content-box" id="orders">
+
+        <div class="d-flex justify-content-between align-items-center flex-wrap mb-4">
+
+            <h5 class="section-title mb-2">
+                <i class="fas fa-shopping-bag"></i> Manage Orders
+            </h5>
+
+            <span class="badge bg-warning text-dark">
+                Recent Orders
+            </span>
+
+        </div>
+
+
+        <!-- SEARCH -->
+        <form action="/admin" method="get" class="row g-2 mb-4">
+
+            <div class="col-md-8">
+                <input type="text"
+                       name="keyword"
+                       class="form-control"
+                       placeholder="Search by Order ID, Customer or Mobile"
+                       th:value="${keyword}">
+            </div>
+
+            <div class="col-md-2">
+                <button type="submit" class="btn btn-orange w-100">
+                    <i class="fas fa-search"></i> Search
+                </button>
+            </div>
+
+            <div class="col-md-2">
+                <a href="/admin" class="btn btn-secondary w-100">
+                    Clear
+                </a>
+            </div>
+
+        </form>
+
+
+        <!-- ORDERS TABLE -->
+        <div class="table-responsive">
+
+            <table class="table table-bordered table-hover">
+
+                <thead>
+                    <tr>
+                        <th>Order ID</th>
+                        <th>Customer</th>
+                        <th>Mobile</th>
+                        <th>Amount</th>
+                        <th>Status</th>
+                        <th>Update Status</th>
+                        <th>Details</th>
+                        <th>Delete</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    <tr th:each="order : ${orders}">
+
+                        <td>
+                            #<span th:text="${order.id}"></span>
+                        </td>
+
+                        <td th:text="${order.customerName}"></td>
+
+                        <td th:text="${order.mobile}"></td>
+
+                        <td>
+                            ₹<span th:text="${order.totalAmount}"></span>
+                        </td>
+
+                        <td>
+                            <span class="badge bg-warning text-dark"
+                                  th:text="${order.status}">
+                            </span>
+                        </td>
+
+
+                        <!-- UPDATE STATUS -->
+                        <td>
+
+                            <form action="/admin/update-status"
+                                  method="post"
+                                  class="d-flex gap-1">
+
+                                <input type="hidden"
+                                       name="orderId"
+                                       th:value="${order.id}">
+
+                                <select name="status"
+                                        class="form-select form-select-sm status-select">
+
+                                    <option value="Pending"
+                                            th:selected="${order.status == 'Pending'}">
+                                        Pending
+                                    </option>
+
+                                    <option value="Preparing"
+                                            th:selected="${order.status == 'Preparing'}">
+                                        Preparing
+                                    </option>
+
+                                    <option value="Out for Delivery"
+                                            th:selected="${order.status == 'Out for Delivery'}">
+                                        Out for Delivery
+                                    </option>
+
+                                    <option value="Delivered"
+                                            th:selected="${order.status == 'Delivered'}">
+                                        Delivered
+                                    </option>
+
+                                    <option value="Cancelled"
+                                            th:selected="${order.status == 'Cancelled'}">
+                                        Cancelled
+                                    </option>
+
+                                </select>
+
+                                <button type="submit"
+                                        class="btn btn-success btn-sm">
+                                    Save
+                                </button>
+
+                            </form>
+
+                        </td>
+
+
+                        <!-- ORDER DETAILS -->
+                        <td>
+
+                            <button type="button"
+                                    class="btn btn-info btn-sm text-white"
+                                    data-bs-toggle="modal"
+                                    th:attr="data-bs-target='#orderModal' + ${order.id}">
+
+                                <i class="fas fa-eye"></i> View
+
+                            </button>
+
+
+                            <div class="modal fade"
+                                 th:id="'orderModal' + ${order.id}"
+                                 tabindex="-1">
+
+                                <div class="modal-dialog">
+
+                                    <div class="modal-content">
+
+                                        <div class="modal-header">
+                                            <h5 class="modal-title">
+                                                Order Details
+                                            </h5>
+
+                                            <button type="button"
+                                                    class="btn-close"
+                                                    data-bs-dismiss="modal">
+                                            </button>
+                                        </div>
+
+                                        <div class="modal-body">
+
+                                            <p>
+                                                <strong>Order ID:</strong>
+                                                <span th:text="${order.id}"></span>
+                                            </p>
+
+                                            <p>
+                                                <strong>Customer:</strong>
+                                                <span th:text="${order.customerName}"></span>
+                                            </p>
+
+                                            <p>
+                                                <strong>Mobile:</strong>
+                                                <span th:text="${order.mobile}"></span>
+                                            </p>
+
+                                            <p>
+                                                <strong>Address:</strong>
+                                                <span th:text="${order.address}"></span>
+                                            </p>
+
+                                            <p>
+                                                <strong>Amount:</strong>
+                                                ₹<span th:text="${order.totalAmount}"></span>
+                                            </p>
+
+                                            <p>
+                                                <strong>Date:</strong>
+                                                <span th:text="${order.orderDate}"></span>
+                                            </p>
+
+                                            <p>
+                                                <strong>Status:</strong>
+                                                <span th:text="${order.status}"></span>
+                                            </p>
+
+                                        </div>
+
+                                        <div class="modal-footer">
+                                            <button type="button"
+                                                    class="btn btn-secondary"
+                                                    data-bs-dismiss="modal">
+                                                Close
+                                            </button>
+                                        </div>
+
+                                    </div>
+
+                                </div>
+
+                            </div>
+
+                        </td>
+
+
+                        <!-- DELETE ORDER -->
+                        <td>
+
+                            <form action="/admin/delete-order"
+                                  method="post"
+                                  onsubmit="return confirm('Are you sure you want to delete this order?')">
+
+                                <input type="hidden"
+                                       name="orderId"
+                                       th:value="${order.id}">
+
+                                <button type="submit"
+                                        class="btn btn-danger btn-sm">
+
+                                    <i class="fas fa-trash"></i> Delete
+
+                                </button>
+
+                            </form>
+
+                        </td>
+
+                    </tr>
+
+
+                    <!-- EMPTY ORDERS -->
+                    <tr th:if="${#lists.isEmpty(orders)}">
+
+                        <td colspan="8"
+                            class="text-center text-secondary p-4">
+
+                            <i class="fas fa-box-open fa-2x mb-2"></i>
+
+                            <p class="mb-0">No orders found!</p>
+
+                        </td>
+
+                    </tr>
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+
+    <footer class="text-center text-secondary mt-4 mb-3">
+        © 2026 SpiceRoute. Admin Panel.
+    </footer>
+
+</div>
+
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+</body>
+</html>
